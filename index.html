@@ -1,0 +1,833 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>MMN Pets — Майло и Мия</title>
+    <link rel="canonical" href="https://mmnpets.github.io/" />
+    <meta property="og:url" content="https://mmnpets.github.io/" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400&family=Nunito:wght@800;900&family=Caveat:wght@600;700&display=swap"
+    />
+    <script>document.documentElement.classList.add("x-js");</script>
+    <link rel="stylesheet" href="hark.css" />
+    <link rel="stylesheet" href="hark-hero.css" />
+    <style>
+      /* Fallback faces: local system fonts scaled toward the web fonts' metrics,
+         so if Geist/Nunito/Caveat fail to load the swap keeps widths and line breaks close */
+      @font-face { font-family: "x-Geist-fb"; src: local("Segoe UI"), local("Roboto"), local("Helvetica Neue"), local("Arial"); size-adjust: 104%; font-display: swap; }
+      @font-face { font-family: "x-Nunito-fb"; src: local("Arial Rounded MT Bold"), local("Arial Bold"), local("Arial-BoldMT"), local("Roboto Bold"), local("Arial"); font-weight: 800 900; size-adjust: 101.4%; ascent-override: 99.7%; descent-override: 34.8%; line-gap-override: 0%; font-display: swap; }
+      @font-face { font-family: "x-Caveat-fb"; src: local("Segoe Print"), local("Comic Sans MS"), local("Noto Sans"), local("Arial"); size-adjust: 80%; font-display: swap; }
+
+      :root {
+        /* type and spacing in rem: they follow the reader's system font size (100–200%) */
+        --size-caption: 0.75rem;
+        --size-meta: 0.8125rem;
+        --size-small: 0.875rem;
+        --size-body: 0.9375rem;
+        --size-prose: 1rem;
+        --size-heading: 1.25rem;
+        --size-figure: clamp(1.5rem, 1.1rem + 1.2vw, 2rem);
+        --size-title: clamp(1.625rem, 1.25rem + 1.2vw, 2rem);
+        --size-display: clamp(2.125rem, 1.5rem + 2.5vw, 3rem);
+        --size-lede: clamp(1rem, 0.85rem + 0.6vw, 1.25rem);
+        --sans: "GT Standard", "GT Standard L", "Geist", "x-Geist-fb", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        --page-max: 70rem;
+        --gutter: clamp(0.75rem, 0.5rem + 2vw, 2rem);
+        --x-gap: clamp(0.875rem, 0.5rem + 1.5vw, 1.5rem);
+        --x-orange: light-dark(#ff7a1a, #ff9a4d);
+        --x-coral: light-dark(#ff5a5f, #ff7b7f);
+        --x-sun: light-dark(#ffc928, #ffd45c);
+        --x-mint: light-dark(#22c29c, #4fd8b6);
+        --x-pink: light-dark(#ff5fa2, #ff86ba);
+        --x-ink: #1d1d1f;
+        --x-paper: light-dark(#ffffff, #2c2c2f);
+        --x-round: "Nunito", var(--sans);
+        --x-hand: "Caveat", cursive;
+        --x-accent: var(--x-coral);
+        --x-warm: color-mix(in srgb, var(--x-accent) 14%, var(--fill-primary-on));
+        --x-warm-strong: color-mix(in srgb, var(--x-accent) 30%, var(--fill-primary-on));
+        --x-paw: var(--x-accent);
+      }
+      .x-sec--milo, .x-wave--milo { --x-accent: var(--x-orange); }
+      .x-sec--miya, .x-wave--miya { --x-accent: var(--x-pink); }
+      .x-sec--together, .x-wave--together { --x-accent: var(--x-coral); }
+      .x-sec--social, .x-wave--social { --x-accent: var(--x-mint); }
+      .x-sec--milo, .x-sec--miya, .x-sec--together, .x-sec--social {
+        --x-warm: color-mix(in srgb, var(--x-accent) 14%, var(--fill-primary-on));
+        --x-warm-strong: color-mix(in srgb, var(--x-accent) 30%, var(--fill-primary-on));
+        --x-paw: var(--x-accent);
+      }
+      .x-paw { width: 1em; height: 1em; fill: var(--x-paw); vertical-align: -0.1em; flex: none; }
+      .x-eyebrow { display: inline-flex; align-items: center; gap: 0.375em; }
+
+      /* base: no sideways scroll, long words wrap or hyphenate, grid/flex children may shrink */
+      html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+      html, body { overflow-x: clip; }
+      body { overflow-wrap: anywhere; -webkit-hyphens: auto; hyphens: auto; hyphenate-limit-chars: 10 4 4; }
+      :where(.page, .x-lightbox) :where(*) { min-width: 0; }
+      :where(img) { max-width: 100%; height: auto; }
+      .seg a, .x-social__icon, .x-lightbox button { -webkit-hyphens: manual; hyphens: manual; overflow-wrap: normal; }
+      .main .section { scroll-margin-top: calc(env(safe-area-inset-top, 0px) + 1.25rem + 2 * var(--tap)); }
+      html:has(.x-lightbox[open]) { overflow: hidden; }
+
+      /* profile card: one column; two once its section is 42rem wide (a container query in rem,
+         so a 200% font keeps it stacked longer) */
+      .x-sec { container: x-sec / inline-size; }
+      .x-profile {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: clamp(1rem, 0.6rem + 1.6vw, 2rem);
+        padding: clamp(0.75rem, 0.5rem + 1vw, 1.25rem);
+        border-radius: var(--r-xl);
+        background: var(--x-warm);
+        position: relative;
+        overflow: hidden;
+      }
+      .x-profile__photo { margin: 0; justify-self: center; width: min(100%, 26rem, 70vh); width: min(100%, 26rem, 70svh); }
+      .x-profile__photo img {
+        width: 100%;
+        aspect-ratio: 1 / 1;
+        object-fit: cover;
+        border-radius: var(--r-l);
+        display: block;
+      }
+      .x-profile__body { display: grid; gap: 0.75rem; align-content: center; padding: 0 0.375rem 0.375rem; }
+      .x-profile__body h3 { font: var(--type-title); font-size: clamp(1.5rem, min(1.4rem + 1.2vw, 10cqi), 2rem); }
+      .x-profile__body .quote { font: var(--type-heading); text-wrap: balance; }
+      .x-profile__body ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
+      .x-profile__body li { display: flex; gap: 0.625em; align-items: baseline; font: var(--type-body); }
+      .x-tags { display: flex; flex-wrap: wrap; gap: 0.375rem; }
+      .x-tags .pill { background: var(--x-warm-strong); }
+      .x-profile__bg {
+        position: absolute; right: -1.125rem; bottom: -1.125rem; width: 7.5rem; height: 7.5rem;
+        fill: var(--x-warm-strong); pointer-events: none; transform: rotate(-20deg);
+      }
+      .x-profile > :not(.x-profile__bg) { position: relative; }
+      @container x-sec (min-width: 42rem) {
+        .x-profile { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); }
+        .x-profile__photo { width: min(100%, 70vh); width: min(100%, 70svh); }
+      }
+
+      /* gallery: as many columns as fit at 8rem each, never more than three */
+      .x-gallery {
+        --x-cols: 3;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, max(8rem, (100% - (var(--x-cols) - 1) * var(--x-gap)) / var(--x-cols))), 1fr));
+        gap: calc(var(--x-gap) * 1.2) var(--x-gap);
+        margin-top: 1.25rem;
+        padding: 0.25rem 0.125rem;
+        list-style: none;
+      }
+      .x-gallery li:nth-child(3n+1) .x-tile { --x-tilt: -2deg; }
+      .x-gallery li:nth-child(3n+2) .x-tile { --x-tilt: 1.5deg; }
+      .x-gallery li:nth-child(3n) .x-tile { --x-tilt: -1deg; }
+      .x-tile {
+        display: block; width: 100%; padding: 0.5rem 0.5rem 0; margin: 0; border: 0;
+        background: var(--x-paper); border-radius: 0.375rem;
+        box-shadow: 0 0.5rem 1.25rem rgb(0 0 0 / 0.12), 0 1px 3px rgb(0 0 0 / 0.12);
+        cursor: zoom-in; text-align: center; color: var(--text-primary); font: inherit;
+        transform: rotate(var(--x-tilt, 0deg));
+        transition: transform var(--dur-quick) var(--ease-out), box-shadow var(--dur-quick) ease;
+      }
+      .x-tile:hover { transform: rotate(var(--x-tilt, 0deg)) scale(1.03); box-shadow: 0 0.75rem 1.625rem rgb(0 0 0 / 0.16), 0 0 0 3px var(--x-accent); }
+      @media (prefers-reduced-motion: no-preference) {
+        .x-tile:hover { animation: x-wiggle 0.5s ease-in-out; }
+      }
+      @keyframes x-wiggle {
+        0% { transform: rotate(var(--x-tilt, 0deg)) scale(1); }
+        30% { transform: rotate(calc(var(--x-tilt, 0deg) + 3deg)) scale(1.03); }
+        65% { transform: rotate(calc(var(--x-tilt, 0deg) - 2deg)) scale(1.03); }
+        100% { transform: rotate(var(--x-tilt, 0deg)) scale(1.03); }
+      }
+      .x-tile:focus-visible { outline: 3px solid var(--x-accent); outline-offset: 3px; }
+      .x-tile img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 0.1875rem; }
+      .x-tile span { display: block; padding: 0.6em 0.3em 0.7em; font: var(--weight-bold) clamp(1.125rem, 0.95rem + 0.6vw, 1.45rem)/1.15 var(--x-hand); }
+
+      /* lightbox: a full-screen column — close row, photo, caption, buttons.
+         The photo's max-height subtracts everything else, so the photo shrinks, never the buttons. */
+      .x-lightbox {
+        --x-lb-btn: max(var(--tap), 2.25rem);
+        --x-lb-cap: clamp(0.8125rem, 0.75rem + 0.25vw, 0.9375rem);
+        --x-lb-gap: 0.5rem;
+        --x-lb-pt: max(0.75rem, env(safe-area-inset-top, 0px));
+        --x-lb-pb: max(0.75rem, env(safe-area-inset-bottom, 0px));
+        --x-lb-px: max(0.75rem, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+        position: fixed; inset: 0; margin: 0; border: 0; box-sizing: border-box;
+        width: 100%; max-width: none; max-height: none;
+        height: 100vh; height: 100svh; height: 100dvh;
+        padding: calc(var(--x-lb-pt) + var(--x-lb-btn) + var(--x-lb-gap)) var(--x-lb-px) var(--x-lb-pb);
+        background: rgb(0 0 0 / 0.88); color: #fff; overflow: hidden;
+      }
+      .x-lightbox[open] { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--x-lb-gap); }
+      .x-lightbox::backdrop { background: rgb(0 0 0 / 0.6); }
+      .x-lightbox figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: var(--x-lb-gap); min-height: 0; max-width: 100%; }
+      .x-lightbox [data-slot] { display: flex; justify-content: center; min-height: 0; max-width: 100%; }
+      .x-lightbox img {
+        display: block; width: auto; height: auto; max-width: 100%;
+        object-fit: contain; object-position: center; border-radius: var(--r-m);
+        max-height: 65vh;
+        max-height: min(85vh, calc(100vh - var(--x-lb-pt) - var(--x-lb-pb) - 2 * var(--x-lb-btn) - 3.9 * var(--x-lb-cap) - 3 * var(--x-lb-gap)));
+        max-height: min(85svh, calc(100svh - var(--x-lb-pt) - var(--x-lb-pb) - 2 * var(--x-lb-btn) - 3.9 * var(--x-lb-cap) - 3 * var(--x-lb-gap)));
+        max-height: min(85dvh, calc(100dvh - var(--x-lb-pt) - var(--x-lb-pb) - 2 * var(--x-lb-btn) - 3.9 * var(--x-lb-cap) - 3 * var(--x-lb-gap)));
+      }
+      .x-lightbox img.x-plate__img { background: #fff; border-radius: var(--r-s); }
+      .x-lightbox figcaption {
+        flex: none; max-width: 40em; padding: 0 0.5rem; text-align: center;
+        font: var(--weight-regular) var(--x-lb-cap)/1.3 var(--sans); color: #fff;
+        display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; max-height: 3.9em;
+      }
+      /* zoom: pinch, drag, double tap and wheel act on the photo area only */
+      .x-lightbox [data-slot] { position: relative; z-index: 1; touch-action: none; }
+      .x-lightbox [data-slot] img { transform-origin: center; cursor: zoom-in; -webkit-user-select: none; user-select: none; -webkit-user-drag: none; -webkit-touch-callout: none; }
+      .x-lightbox.is-zoomed [data-slot] img { cursor: grab; }
+      .x-lightbox.is-zoomed figcaption { visibility: hidden; }
+      /* the plate: vertical version on white, as tall as the screen allows under the × */
+      .x-lightbox.is-plate { background: #fff; }
+      .x-lightbox.is-plate figcaption, .x-lightbox.is-plate .x-lightbox__bar { display: none; }
+      .x-lightbox.is-plate img {
+        background: #fff; border-radius: var(--r-s);
+        max-height: calc(100vh - var(--x-lb-pt) - var(--x-lb-btn) - var(--x-lb-gap) - var(--x-lb-pb));
+        max-height: calc(100svh - var(--x-lb-pt) - var(--x-lb-btn) - var(--x-lb-gap) - var(--x-lb-pb));
+        max-height: calc(100dvh - var(--x-lb-pt) - var(--x-lb-btn) - var(--x-lb-gap) - var(--x-lb-pb));
+      }
+      .x-lightbox.is-plate .x-lightbox__close { background: rgb(0 0 0 / 0.06); border-color: rgb(0 0 0 / 0.3); color: #1d1d1f; }
+      .x-lightbox.is-plate .x-lightbox__close:focus-visible { outline-color: #1d1d1f; }
+      .x-lightbox__bar { position: relative; z-index: 2; flex: none; display: flex; flex-wrap: nowrap; justify-content: center; gap: 0.625rem; max-width: 100%; }
+      .x-lightbox button {
+        flex: none; display: inline-grid; place-items: center;
+        min-width: var(--x-lb-btn); height: var(--x-lb-btn); padding: 0 1em;
+        border: 1px solid rgb(255 255 255 / 0.35); border-radius: var(--r-pill);
+        background: rgb(255 255 255 / 0.16); color: #fff;
+        font: var(--type-label); line-height: 1.2; white-space: nowrap; cursor: pointer;
+      }
+      .x-lightbox button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+      .x-lightbox [hidden] { display: none !important; }
+      .x-lightbox [data-prev], .x-lightbox [data-next] { padding: 0; width: var(--x-lb-btn); font-size: var(--size-heading); }
+      .x-lightbox__close {
+        position: absolute; top: var(--x-lb-pt); right: var(--x-lb-px); z-index: 2;
+        padding: 0 !important; width: var(--x-lb-btn); font-size: 1.5rem !important; line-height: 1 !important;
+      }
+      /* narrow for the font in use (360px at 100%, 720px at 200%): smaller bar so it stays on one row */
+      @media (max-width: 25em) {
+        .x-lightbox { --x-lb-btn: max(var(--tap), 1.75rem); }
+        .x-lightbox__bar { gap: 0.375rem; }
+        .x-lightbox__bar [data-close] { padding: 0 0.6em; font-size: 0.75rem; }
+      }
+      /* short landscape: arrows move to the sides, caption to two lines; × stays top right */
+      @media (orientation: landscape) and (max-height: 32em) {
+        .x-lightbox { padding: var(--x-lb-pt) calc(var(--x-lb-px) + var(--x-lb-btn) + var(--x-lb-gap)) var(--x-lb-pb); }
+        .x-lightbox__bar { position: absolute; inset: 0 var(--x-lb-px); justify-content: space-between; align-items: center; pointer-events: none; }
+        .x-lightbox__bar button { pointer-events: auto; }
+        .x-lightbox__bar [data-close] { display: none; }
+        .x-lightbox figcaption { -webkit-line-clamp: 2; line-clamp: 2; max-height: 2.6em; }
+        .x-lightbox img {
+          max-height: calc(100vh - var(--x-lb-pt) - var(--x-lb-pb) - 2.6 * var(--x-lb-cap) - var(--x-lb-gap));
+          max-height: calc(100svh - var(--x-lb-pt) - var(--x-lb-pb) - 2.6 * var(--x-lb-cap) - var(--x-lb-gap));
+          max-height: calc(100dvh - var(--x-lb-pt) - var(--x-lb-pb) - 2.6 * var(--x-lb-cap) - var(--x-lb-gap));
+        }
+        .x-lightbox.is-plate img {
+          max-height: calc(100vh - var(--x-lb-pt) - var(--x-lb-pb));
+          max-height: calc(100svh - var(--x-lb-pt) - var(--x-lb-pb));
+          max-height: calc(100dvh - var(--x-lb-pt) - var(--x-lb-pb));
+        }
+      }
+
+      /* social: as many columns as fit at 11rem, at most three; the name drops under the icon when tight */
+      .x-social {
+        --x-cols: 3; --x-gap-s: clamp(0.625rem, 0.4rem + 0.8vw, 0.875rem);
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, max(11rem, (100% - (var(--x-cols) - 1) * var(--x-gap-s)) / var(--x-cols))), 1fr));
+        gap: var(--x-gap-s);
+        padding: 0; margin: 0; list-style: none;
+      }
+      .x-social a {
+        --x-brand: var(--fill-primary); --x-brand-bg: var(--x-brand); --x-shadow: 0.25rem 0.25rem 0 var(--x-brand);
+        display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; min-height: 4rem;
+        padding: clamp(0.625rem, 0.4rem + 1.2vw, 0.875rem) clamp(0.625rem, 0.4rem + 1.5vw, 1rem);
+        border-radius: var(--r-l); background: var(--x-paper); color: var(--text-primary);
+        text-decoration: none; border: 2px solid var(--x-brand); box-shadow: var(--x-shadow);
+        transition: transform var(--dur-quick) var(--ease-out), box-shadow var(--dur-quick) var(--ease-out);
+      }
+      .x-social a:hover { transform: translate(-0.125rem, -0.125rem) rotate(-1deg); box-shadow: 0.375rem 0.375rem 0 var(--x-brand); }
+      .x-social a:active { transform: translate(0.125rem, 0.125rem); box-shadow: 1px 1px 0 var(--x-brand); }
+      #link-instagram { --x-brand: #d62976; --x-brand-bg: #a8286a linear-gradient(45deg, #b8500f, #a8286a 50%, #7a2a9c); }
+      #link-facebook { --x-brand: #1877f2; --x-brand-bg: #1462cf; }
+      #link-telegram { --x-brand: #229ed9; --x-brand-bg: #17709f; }
+      #link-tiktok { --x-brand: light-dark(#111111, #f5f5f7); --x-brand-bg: #111111; --x-shadow: 0.1875rem 0.1875rem 0 #25f4ee, 0.3125rem 0.3125rem 0 #fe2c55; }
+      #link-tiktok:hover { box-shadow: 0.25rem 0.25rem 0 #25f4ee, 0.4375rem 0.4375rem 0 #fe2c55; }
+      #link-youtube { --x-brand: #ff0000; --x-brand-bg: #cc0000; }
+      #link-vk { --x-brand: #0077ff; --x-brand-bg: #0060d0; }
+      .x-social__icon {
+        flex: none; display: grid; place-items: center; width: 2.25rem; height: 2.25rem;
+        border-radius: var(--r-pill); background: var(--x-brand-bg); color: #fff;
+        font: var(--weight-bold) 0.875rem/1 var(--x-round);
+      }
+      .x-social__name { flex: 1 1 6.5em; display: grid; gap: 0.125rem; font: var(--type-body); font-weight: var(--weight-medium); line-height: 1.25; min-width: 0; }
+      .x-social__name small { font: var(--type-caption); color: var(--text-secondary); }
+
+      .x-hello {
+        display: flex; gap: 0.875rem; align-items: center; margin-top: 0.5rem;
+        padding: clamp(0.875rem, 0.6rem + 1vw, 1.125rem) clamp(0.875rem, 0.6rem + 1.2vw, 1.25rem);
+        border-radius: var(--r-xl); background: var(--x-warm); font: var(--type-body);
+      }
+      .x-hello > span { flex: 1 1 0; min-width: 0; }
+      .x-hello .x-paw { width: 2rem; height: 2rem; }
+      .x-pawtrail { display: flex; gap: 1.125rem; justify-content: center; padding: 0.5rem 0; }
+      .x-pawtrail .x-paw { width: 1.125rem; height: 1.125rem; opacity: 0.6; }
+      .x-pawtrail .x-paw:nth-child(odd) { transform: rotate(-15deg) translateY(0.375rem); }
+      .x-pawtrail .x-paw:nth-child(even) { transform: rotate(15deg); }
+      /* playful layer */
+      .main .hero h1, .main .head h2, .x-profile__body h3 { font-family: var(--x-round); font-weight: 900; letter-spacing: -0.01em; }
+      .main .head h2 { font-weight: 800; }
+      .x-hl { background: linear-gradient(transparent 58%, color-mix(in srgb, var(--x-accent) 45%, transparent) 58%); padding: 0 0.1em; border-radius: 0.2em; }
+      .x-sec .head__eyebrow {
+        justify-self: start; display: inline-flex; flex-wrap: wrap; line-height: 1.3;
+        padding: 0.3125rem 0.75rem; border-radius: var(--r-pill);
+        background: var(--x-warm-strong); color: var(--text-primary);
+      }
+      .x-wave + .section { border-top: 0; }
+      .x-wave {
+        height: 0.875rem; margin: 0.5rem auto 0; width: min(100%, 32.5rem); background: var(--x-accent);
+        -webkit-mask: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='14' viewBox='0 0 40 14'%3E%3Cpath d='M0 7 Q10 0 20 7 T40 7' fill='none' stroke='black' stroke-width='3.2' stroke-linecap='round'/%3E%3C/svg%3E") repeat-x 0 50% / 2.5rem 0.875rem;
+        mask: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='14' viewBox='0 0 40 14'%3E%3Cpath d='M0 7 Q10 0 20 7 T40 7' fill='none' stroke='black' stroke-width='3.2' stroke-linecap='round'/%3E%3C/svg%3E") repeat-x 0 50% / 2.5rem 0.875rem;
+      }
+      .x-profile__photo { position: relative; background: var(--x-paper); padding: 0.625rem; border-radius: 0.5rem; transform: rotate(-2deg); box-shadow: 0 0.625rem 1.5rem rgb(0 0 0 / 0.14); }
+      .x-profile__photo img { border-radius: 0.25rem; }
+      .x-sticker {
+        position: absolute; top: -0.75rem; right: -0.5rem; z-index: 1; transform: rotate(9deg);
+        max-width: 60%; padding: 0.55em 1em; border-radius: var(--r-pill); border: 0.1875rem solid var(--x-paper);
+        background: var(--x-sun); color: var(--x-ink); text-align: center;
+        font: 900 clamp(0.8125rem, 0.7rem + 0.5vw, 1rem)/1.1 var(--x-round);
+        box-shadow: 0 0.25rem 0 rgb(0 0 0 / 0.14);
+      }
+      .x-sticker--milo { background: var(--x-orange); }
+      .x-sticker--miya { background: var(--x-pink); }
+      @media (prefers-reduced-motion: no-preference) {
+        .x-sticker { animation: x-bob 3.2s ease-in-out infinite; }
+      }
+      @keyframes x-bob { 0%, 100% { transform: rotate(9deg); } 50% { transform: rotate(4deg) translateY(-0.1875rem); } }
+      .x-hello { background: color-mix(in srgb, var(--x-sun) 22%, var(--fill-primary-on)); border: 2px dashed var(--x-sun); }
+      .x-hello .x-paw { fill: var(--x-coral); }
+      .x-pawtrail .x-paw { opacity: 0.85; }
+      .x-pawtrail .x-paw:nth-child(1) { fill: var(--x-coral); }
+      .x-pawtrail .x-paw:nth-child(2) { fill: var(--x-sun); }
+      .x-pawtrail .x-paw:nth-child(3) { fill: var(--x-mint); }
+      .x-pawtrail .x-paw:nth-child(4) { fill: var(--x-pink); }
+      .x-pawtrail .x-paw:nth-child(5) { fill: var(--x-orange); }
+
+      /* confetti */
+      .page { position: relative; z-index: 1; }
+      .x-confetti { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+      .x-confetti svg {
+        position: absolute; left: var(--x); top: var(--y); width: var(--s, 1.375rem); height: var(--s, 1.375rem);
+        fill: var(--c); opacity: 0.2; transform: rotate(var(--r));
+      }
+      @media (max-width: 44.9375em) { .x-confetti svg { opacity: 0.14; } .x-confetti svg:nth-child(n+9) { display: none; } }
+      @media (prefers-reduced-motion: no-preference) {
+        .x-confetti svg:nth-child(3n) { animation: x-float 9s ease-in-out infinite; }
+        .x-confetti svg:nth-child(3n+1) { animation: x-float 12s ease-in-out -4s infinite; }
+      }
+      @keyframes x-float { 0%, 100% { transform: rotate(var(--r)) translateY(0); } 50% { transform: rotate(calc(var(--r) + 12deg)) translateY(-0.875rem); } }
+
+      /* reveal */
+      @media (prefers-reduced-motion: no-preference) {
+        .x-js .x-reveal { opacity: 0; transform: translateY(1.375rem) scale(0.98); transition: opacity 0.6s var(--ease-out), transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1); transition-delay: var(--d, 0s); }
+        .x-js .x-reveal.is-in { opacity: 1; transform: none; }
+      }
+
+      /* the cape photo is wide (1000×907): shown whole in the 4:5 tile, centered on a soft tint */
+      .x-tile img.x-pos-cape { object-fit: contain; object-position: center; background: var(--x-warm); }
+      .x-tile img.x-pos-stripe { object-position: center; }
+      .x-tile img.x-pos-low { object-position: 50% 90%; }
+      .x-tile img.x-pos-bottom { object-position: 50% 100%; }
+
+      /* memory: Нору */
+      .x-memory {
+        display: grid; justify-items: center; gap: 0.875rem; text-align: center;
+        padding: clamp(1.5rem, 1rem + 2vw, 2.5rem) clamp(1rem, 0.75rem + 1.5vw, 1.5rem) clamp(1.25rem, 0.9rem + 1.5vw, 2rem);
+        border-radius: var(--r-xl);
+        border: 1px solid var(--stroke-secondary); background: var(--fill-primary-on);
+      }
+      .x-memory__cat { width: 6rem; height: auto; }
+      .x-memory__cat .x-cat { fill: var(--fill-tertiary); stroke: var(--text-secondary); stroke-width: 1.2; stroke-linejoin: round; }
+      .x-memory__cat .x-tail-out { fill: none; stroke: var(--text-secondary); stroke-width: 9.4; stroke-linecap: round; }
+      .x-memory__cat .x-tail-in { fill: none; stroke: var(--fill-tertiary); stroke-width: 7; stroke-linecap: round; }
+      .x-memory h2 { font: var(--type-title); }
+      .x-memory p { font: var(--type-body); color: var(--text-secondary); max-width: 32ch; margin: 0; }
+      .x-memory__paws { display: flex; gap: 0.875rem; align-items: center; }
+      .x-memory__paws svg { width: 0.75rem; height: 0.75rem; fill: var(--text-secondary); opacity: 0.3; }
+      .x-memory__paws svg:nth-child(odd) { transform: rotate(-12deg) translateY(0.25rem); }
+      .x-memory__paws svg:nth-child(even) { transform: rotate(12deg); }
+      /* hero: the 4:3 photo is shown whole in its own cell (no scrim, nothing over the dogs);
+         copy and callout sit beside it (≥68.75em), under it side by side (56.25–68.7em) or stacked below that */
+      .main .hero.x-hero {
+        display: grid; grid-template-columns: minmax(0, 1fr);
+        grid-template-areas: "photo" "copy" "callout";
+        align-items: start; min-height: 0;
+        background:
+          radial-gradient(circle at 92% 8%, color-mix(in srgb, var(--x-sun) 22%, transparent) 0, transparent 38%),
+          radial-gradient(circle at 6% 96%, color-mix(in srgb, var(--x-coral) 20%, transparent) 0, transparent 40%),
+          var(--hero-surface);
+      }
+      .main .hero.x-hero::after { content: none; }
+      /* the photo never grows taller than 75% of the screen: on a wide-but-short or 200%-font layout it narrows instead */
+      .x-hero .x-hero__photo {
+        grid-area: photo; justify-self: center; position: relative; margin: 0.625rem 0.625rem 0;
+        width: calc(100% - 1.25rem); width: min(100% - 1.25rem, 75vh * 4 / 3); width: min(100% - 1.25rem, 75svh * 4 / 3);
+        border-radius: var(--r-l); overflow: hidden; aspect-ratio: 4 / 3; background: var(--hero-surface);
+      }
+      .x-hero .x-hero__photo .hero__img {
+        position: static; display: block; width: 100%; height: 100%; z-index: auto;
+        object-fit: cover; object-position: center;
+      }
+      .x-hero .hero__copy {
+        container: x-copy / inline-size; grid-area: copy; max-width: none;
+        padding: clamp(1rem, 0.5rem + 2vw, 2rem) clamp(1rem, 0.5rem + 2vw, 2rem) clamp(0.875rem, 0.6rem + 1vw, 1.125rem);
+      }
+      /* h1 grows with the font but never wider than its box allows (12.5cqi), so words stay whole */
+      .main .hero.x-hero h1 { font-size: clamp(1.375rem, min(1.5rem + 2.5vw, 12.5cqi), 3rem); line-height: 1.15; }
+      .main .x-sec .head h2 { font-size: clamp(1.125rem, min(1.4rem + 1.2vw, 9cqi), 2rem); }
+      .main .hero.x-hero > .callout { grid-area: callout; position: static; width: auto; max-width: none; margin: 0 0.75rem 0.75rem; }
+      .callout .btn, .x-tags .pill, .hero__eyebrow { white-space: normal; max-width: 100%; height: auto; }
+      .callout .btn { justify-content: center; text-align: center; line-height: 1.25; padding-block: 0.5rem; }
+      /* breakpoints in em follow the reader's font size: at 200% a 1440px screen is 45em and stays stacked */
+      @media (min-width: 56.25em) and (max-width: 68.7em) {
+        .main .hero.x-hero { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); grid-template-areas: "photo photo" "copy callout"; }
+        .x-hero .x-hero__photo { margin: 0.75rem 0.75rem 0; width: min(100% - 1.5rem, 75vh * 4 / 3); width: min(100% - 1.5rem, 75svh * 4 / 3); }
+        .x-hero .hero__copy { padding: 1.75rem 2rem; }
+        .main .hero.x-hero > .callout { margin: 1.5rem 1.5rem 1.5rem 0; align-self: start; }
+      }
+      @media (min-width: 68.75em) {
+        .main .hero.x-hero {
+          grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+          grid-template-areas: "photo copy" "photo callout";
+          grid-template-rows: auto 1fr; align-items: center;
+        }
+        .x-hero .x-hero__photo { grid-row: 1 / span 2; margin: 0.875rem; align-self: center; width: min(100% - 1.75rem, 75vh * 4 / 3); width: min(100% - 1.75rem, 75svh * 4 / 3); }
+        .x-hero .hero__copy { padding: 2rem 2rem 1.125rem 1.125rem; align-self: end; }
+        .main .hero.x-hero > .callout { margin: 0 1.75rem 1.75rem 1.125rem; align-self: start; }
+      }
+      /* the nav pill on a phone, or at a large font: smaller tabs, scrolls sideways if it must */
+      @media (max-width: 37.4375em) {
+        .nav { gap: 0.25rem; padding: 0.25rem; }
+        .nav .seg { -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
+        .nav .seg a { min-width: var(--tap); justify-content: center; padding: 0.375rem clamp(0.5rem, 0.3rem + 1vw, 0.75rem); font-size: clamp(0.75rem, 0.7rem + 0.3vw, 0.875rem); }
+      }
+
+      /* Milo's plate: shown whole on white, no tilt or filter; a tap opens it full screen */
+      .x-plate {
+        display: grid; gap: 0.5rem; justify-items: center; justify-self: center;
+        width: 100%; max-width: 35rem; margin: 0 auto; padding: clamp(0.625rem, 0.4rem + 1vw, 1rem);
+        border: 1px solid var(--stroke-primary); border-radius: var(--r-l);
+        background: #fff; color: var(--x-ink); font: inherit; text-align: center; cursor: zoom-in;
+        box-shadow: 0 0.5rem 1.5rem rgb(0 0 0 / 0.1);
+      }
+      .x-plate:focus-visible { outline: 3px solid var(--x-accent); outline-offset: 3px; }
+      .x-plate img { display: block; width: 100%; height: auto; aspect-ratio: 2 / 1; object-fit: contain; object-position: center; }
+      .x-plate span { font: var(--weight-bold) clamp(1.25rem, 1rem + 0.8vw, 1.6rem)/1.15 var(--x-hand); }
+      .x-qr { display: grid; }
+
+      /* reduced motion: no bob, float, wiggle, lift or reveal */
+      @media (prefers-reduced-motion: reduce) {
+        .x-sticker, .x-confetti svg, .x-tile, .x-tile:hover { animation: none !important; }
+        .x-tile, .x-social a { transition: none; }
+        .x-tile:hover { transform: rotate(var(--x-tilt, 0deg)); }
+        .x-social a:hover, .x-social a:active { transform: none; }
+        .x-reveal { opacity: 1 !important; transform: none !important; }
+      }
+      /* more contrast: stronger text and edges, no decorative confetti */
+      @media (prefers-contrast: more) {
+        :root {
+          --text-secondary: light-dark(#3a3a3c, #d1d1d6);
+          --stroke-primary: light-dark(#1d1d1fa6, #f5f5f7a6);
+          --stroke-secondary: light-dark(#1d1d1f66, #f5f5f766);
+        }
+        .x-confetti, .x-profile__bg { display: none; }
+        .x-hl { background: none; text-decoration: underline 0.12em var(--x-accent); text-underline-offset: 0.15em; }
+        .x-tile, .x-profile__photo, .x-plate, .x-memory { border: 2px solid var(--text-primary); }
+        .x-sec .head__eyebrow, .x-tags .pill, .x-sticker { border: 1px solid var(--text-primary); }
+        .x-social__name small, .x-memory p { color: var(--text-primary); }
+        .x-lightbox { background: #000; }
+      }
+      @media (forced-colors: active) {
+        .x-confetti, .x-profile__bg { display: none; }
+        .x-tile, .x-plate, .x-social a, .x-profile__photo { border: 1px solid CanvasText; }
+        .x-wave { forced-color-adjust: none; background: CanvasText; }
+      }
+    </style>
+  </head>
+  <body>
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+      <symbol id="paw" viewBox="0 0 64 64">
+        <ellipse cx="32" cy="44" rx="15" ry="12" />
+        <ellipse cx="14" cy="28" rx="6" ry="8" transform="rotate(-20 14 28)" />
+        <ellipse cx="25" cy="16" rx="6" ry="8.5" transform="rotate(-6 25 16)" />
+        <ellipse cx="39" cy="16" rx="6" ry="8.5" transform="rotate(6 39 16)" />
+        <ellipse cx="50" cy="28" rx="6" ry="8" transform="rotate(20 50 28)" />
+      </symbol>
+      <symbol id="bone" viewBox="0 0 64 64">
+        <circle cx="12" cy="25" r="8" /><circle cx="12" cy="39" r="8" />
+        <circle cx="52" cy="25" r="8" /><circle cx="52" cy="39" r="8" />
+        <rect x="12" y="25" width="40" height="14" rx="4" />
+      </symbol>
+    </svg>
+    <div class="x-confetti" aria-hidden="true">
+      <svg style="--x:4%;--y:9%;--r:-20deg;--c:var(--x-coral)"><use href="#paw" /></svg>
+      <svg style="--x:88%;--y:14%;--r:30deg;--c:var(--x-sun);--s:1.875rem"><use href="#bone" /></svg>
+      <svg style="--x:12%;--y:46%;--r:-35deg;--c:var(--x-mint);--s:1.75rem"><use href="#bone" /></svg>
+      <svg style="--x:93%;--y:52%;--r:15deg;--c:var(--x-pink)"><use href="#paw" /></svg>
+      <svg style="--x:6%;--y:82%;--r:25deg;--c:var(--x-orange);--s:1.125rem"><use href="#paw" /></svg>
+      <svg style="--x:84%;--y:86%;--r:-10deg;--c:var(--x-coral);--s:1.625rem"><use href="#bone" /></svg>
+      <svg style="--x:48%;--y:4%;--r:12deg;--c:var(--x-pink);--s:1rem"><use href="#paw" /></svg>
+      <svg style="--x:52%;--y:94%;--r:-25deg;--c:var(--x-sun);--s:1.125rem"><use href="#paw" /></svg>
+      <svg style="--x:28%;--y:24%;--r:40deg;--c:var(--x-orange);--s:1.5rem"><use href="#bone" /></svg>
+      <svg style="--x:70%;--y:34%;--r:-15deg;--c:var(--x-mint);--s:1.125rem"><use href="#paw" /></svg>
+      <svg style="--x:32%;--y:70%;--r:10deg;--c:var(--x-pink);--s:1.5rem"><use href="#bone" /></svg>
+      <svg style="--x:66%;--y:72%;--r:-40deg;--c:var(--x-coral);--s:1rem"><use href="#paw" /></svg>
+    </div>
+    <div class="page" id="top">
+      <header class="nav glass" data-auto></header>
+      <main class="main">
+        <section class="hero x-hero">
+          <figure class="x-hero__photo">
+            <img class="hero__img" src="hero-arch-2026.jpg" alt="Майло в своей коляске и Мия в снегу у светящейся арки «2026»" />
+          </figure>
+          <div class="hero__copy">
+            <p class="hero__eyebrow">MMN Pets · гав-клуб</p>
+            <h1>Привет! Мы — Майло и Мия</h1>
+            <p class="hero__sub">Вы отсканировали номер Майло. Добро пожаловать в наш гав-клуб!</p>
+          </div>
+          <aside class="callout" aria-label="Подписаться">
+            <p class="callout__head"><svg class="x-paw"><use href="#paw" /></svg> Гав!</p>
+            <p class="callout__lead"><strong>Будем дружить?</strong> Подпишитесь — у нас много нарядов и прогулок.</p>
+            <a class="btn" href="#social">Подписаться</a>
+          </aside>
+        </section>
+
+        <div class="x-pawtrail" aria-hidden="true">
+          <svg class="x-paw"><use href="#paw" /></svg><svg class="x-paw"><use href="#paw" /></svg><svg class="x-paw"><use href="#paw" /></svg><svg class="x-paw"><use href="#paw" /></svg><svg class="x-paw"><use href="#paw" /></svg>
+        </div>
+
+        <section class="section x-sec x-sec--milo" id="milo" data-nav="Майло">
+          <div class="head">
+            <p class="head__eyebrow x-eyebrow"><svg class="x-paw"><use href="#paw" /></svg> Знакомьтесь</p>
+            <h2><span class="x-hl">Майло</span> — модник, путешественник и гонщик.</h2>
+          </div>
+          <article class="x-profile">
+            <svg class="x-profile__bg" aria-hidden="true"><use href="#paw" /></svg>
+            <figure class="x-profile__photo">
+              <span class="x-sticker x-sticker--milo">Модник</span>
+              <img src="milo-face-harness.jpg" alt="Майло крупным планом" />
+            </figure>
+            <div class="x-profile__body">
+              <h3>Майло</h3>
+              <p class="quote">«Гав! Это мой номер у вас в телефоне».</p>
+              <ul>
+                <li><svg class="x-paw"><use href="#paw" /></svg>Чёрно-белый в крапинку — как будто художник отряхнул кисточку.</li>
+                <li><svg class="x-paw"><use href="#paw" /></svg>Гоняю на собственной коляске с личным номером. Да, том самом.</li>
+                <li><svg class="x-paw"><use href="#paw" /></svg>Главный модник семьи: нарядов у меня больше, чем прогулок в неделю.</li>
+              </ul>
+              <div class="x-tags">
+                <span class="pill">Праздничный колпак</span>
+                <span class="pill">Жёлтый дождевик</span>
+                <span class="pill">Красно-жёлтый плащ</span>
+                <span class="pill">Полосатая футболка</span>
+              </div>
+            </div>
+          </article>
+          <ul class="x-gallery" data-gallery>
+            <li><button class="x-tile" type="button"><img src="milo-party-hat.jpg" alt="Майло в праздничном колпаке" loading="lazy" /><span>Колпак надет — праздник начался</span></button></li>
+            <li><button class="x-tile" type="button"><img src="milo-yellow-raincoat.jpg" alt="Майло в жёлтом дождевике в машине" loading="lazy" /><span>Дождь? У меня дождевик</span></button></li>
+            <li><button class="x-tile" type="button"><img class="x-pos-cape" src="milo-red-cape.jpg" alt="Майло в красно-жёлтом плаще" loading="lazy" /><span>Супергерой в плаще, к вашим услугам</span></button></li>
+            <li><button class="x-tile" type="button"><img src="milo-car-portrait.jpg" alt="Майло в машине" loading="lazy" /><span>Штурман на месте, едем</span></button></li>
+            <li><button class="x-tile" type="button"><img class="x-pos-stripe" src="milo-striped-shirt.jpg" alt="Майло в полосатой футболке лежит на полу целиком" loading="lazy" /><span>Морской стиль, сухопутный отдых</span></button></li>
+            <li><button class="x-tile" type="button"><img src="milo-grass.jpg" alt="Майло на траве летом" loading="lazy" /><span>Лето, трава, никаких нарядов</span></button></li>
+          </ul>
+        </section>
+
+        <div class="x-wave x-wave--miya" aria-hidden="true"></div>
+        <section class="section x-sec x-sec--miya" id="miya" data-nav="Мия">
+          <div class="head">
+            <p class="head__eyebrow x-eyebrow"><svg class="x-paw"><use href="#paw" /></svg> Знакомьтесь</p>
+            <h2><span class="x-hl">Мия</span> — пушистая принцесса в розовом.</h2>
+          </div>
+          <article class="x-profile">
+            <svg class="x-profile__bg" aria-hidden="true"><use href="#paw" /></svg>
+            <figure class="x-profile__photo">
+              <span class="x-sticker x-sticker--miya">Принцесса</span>
+              <img src="miya-sofa.jpg" alt="Мия на диване" />
+            </figure>
+            <div class="x-profile__body">
+              <h3>Мия</h3>
+              <p class="quote">«Я маленькая, но диван — мой».</p>
+              <ul>
+                <li><svg class="x-paw"><use href="#paw" /></svg>Маленькая, пушистая, рыжеватая — облачко на лапках.</li>
+                <li><svg class="x-paw"><use href="#paw" /></svg>Принцесса в розовом. Розовое мне идёт, не спорьте.</li>
+                <li><svg class="x-paw"><use href="#paw" /></svg>Обожаю снег, огоньки и диван. Именно в таком порядке. Иногда в обратном.</li>
+              </ul>
+              <div class="x-tags">
+                <span class="pill">Снег</span>
+                <span class="pill">Огоньки</span>
+                <span class="pill">Диван</span>
+              </div>
+            </div>
+          </article>
+          <ul class="x-gallery" data-gallery>
+            <li><button class="x-tile" type="button"><img class="x-pos-bottom" src="miya-reindeer.jpg" alt="Мия в снегу у светящегося оленя" loading="lazy" /><span>Олень светится, я сияю</span></button></li>
+            <li><button class="x-tile" type="button"><img class="x-pos-low" src="miya-reindeer-side.jpg" alt="Мия у светящегося оленя, сбоку" loading="lazy" /><span>А теперь мой лучший профиль</span></button></li>
+            <li><button class="x-tile" type="button"><img src="miya-car-face.jpg" alt="Мия крупным планом в машине, в розовой кофточке" loading="lazy" /><span>Розовая кофточка — дресс-код поездки</span></button></li>
+          </ul>
+        </section>
+
+        <div class="x-wave x-wave--together" aria-hidden="true"></div>
+        <section class="section x-sec x-sec--together" id="together" data-nav="Вместе">
+          <div class="head">
+            <p class="head__eyebrow x-eyebrow"><svg class="x-paw"><use href="#paw" /></svg> Дуэт</p>
+            <h2>Вместе <span class="x-hl">веселее</span>.</h2>
+            <p class="head__sub">Нажмите на фото, чтобы рассмотреть нас поближе.</p>
+          </div>
+          <ul class="x-gallery" data-gallery>
+            <li><button class="x-tile" type="button"><img src="both-cafe.jpg" alt="Майло и Мия в купе поезда у столика с едой и подстаканником" loading="lazy" /><span>Ждём проводника. Уже давно</span></button></li>
+            <li><button class="x-tile" type="button"><img src="both-office-table.jpg" alt="Майло и Мия выглядывают из-за офисного стола" loading="lazy" /><span>Совещание. Повестка: где вкусняшки?</span></button></li>
+            <li><button class="x-tile" type="button"><img src="both-sofa.jpg" alt="Майло и Мия на диване, Мия смотрит на Майло" loading="lazy" /><span>Мия: «Ты опять занял мою подушку?»</span></button></li>
+            <li><button class="x-tile" type="button"><img src="both-leashes.jpg" alt="Майло и Мия на поводках, вид сверху" loading="lazy" /><span>Гулять! Гулять! Гулять!</span></button></li>
+            <li><button class="x-tile" type="button"><img src="both-xmas-tree.jpg" alt="Майло и Мия у новогодней ёлки в снегу" loading="lazy" /><span>Подарки под ёлкой — это мы</span></button></li>
+            <li><button class="x-tile" type="button"><img src="both-arch-sitting.jpg" alt="Майло и Мия сидят в снегу у арки 2026" loading="lazy" /><span>Сидим красиво, ждём 2026-й</span></button></li>
+          </ul>
+        </section>
+
+        <div class="x-wave x-wave--social" aria-hidden="true"></div>
+        <section class="section x-sec x-sec--social" id="social" data-nav="Соцсети">
+          <div class="head">
+            <p class="head__eyebrow x-eyebrow"><svg class="x-paw"><use href="#paw" /></svg> MMN Pets</p>
+            <h2>Подписывайтесь — будет <span class="x-hl">гав-весело</span>!</h2>
+            <p class="head__sub">Аккаунты скоро откроются. Загляните ещё раз!</p>
+          </div>
+          <!-- Ссылки: замените href="#" на адрес профиля и уберите <small>скоро</small> -->
+          <ul class="x-social">
+            <li><a id="link-instagram" href="#"><span class="x-social__icon" aria-hidden="true">IG</span><span class="x-social__name">Instagram<small>скоро</small></span></a></li>
+            <li><a id="link-facebook" href="#"><span class="x-social__icon" aria-hidden="true">FB</span><span class="x-social__name">Facebook<small>скоро</small></span></a></li>
+            <li><a id="link-telegram" href="#"><span class="x-social__icon" aria-hidden="true">TG</span><span class="x-social__name">Telegram<small>скоро</small></span></a></li>
+            <li><a id="link-tiktok" href="#"><span class="x-social__icon" aria-hidden="true">TT</span><span class="x-social__name">TikTok<small>скоро</small></span></a></li>
+            <li><a id="link-youtube" href="#"><span class="x-social__icon" aria-hidden="true">YT</span><span class="x-social__name">YouTube<small>скоро</small></span></a></li>
+            <li><a id="link-vk" href="#"><span class="x-social__icon" aria-hidden="true">VK</span><span class="x-social__name">VK<small>скоро</small></span></a></li>
+          </ul>
+          <p class="x-hello"><svg class="x-paw" aria-hidden="true"><use href="#paw" /></svg><span>Встретили нас на прогулке? Скажите «привет» — мы любим знакомиться!</span></p>
+        </section>
+
+        <section class="section" id="noru" aria-labelledby="noru-title">
+          <div class="x-memory">
+            <svg class="x-memory__cat" viewBox="0 0 120 160" aria-hidden="true">
+              <path class="x-tail-out" d="M80 150 C100 152 112 142 110 128 C109 120 103 117 99 121" />
+              <path class="x-tail-in" d="M80 150 C100 152 112 142 110 128 C109 120 103 117 99 121" />
+              <path class="x-cat" d="M42 16 L52 30 Q60 27 68 30 L78 16 L77 38 C82 50 76 60 70 63 C88 72 96 110 92 138 C90 150 80 154 60 154 C40 154 30 150 28 138 C24 110 32 72 50 63 C44 60 38 50 43 38 Z" />
+            </svg>
+            <h2 id="noru-title">Нору</h2>
+            <p>Белая кошка, которая была с нами. Мы помним.</p>
+            <div class="x-memory__paws" aria-hidden="true">
+              <svg><use href="#paw" /></svg><svg><use href="#paw" /></svg><svg><use href="#paw" /></svg><svg><use href="#paw" /></svg>
+            </div>
+          </div>
+        </section>
+
+        <section class="section x-sec x-sec--milo" id="qr" data-nav="QR">
+          <div class="head">
+            <p class="head__eyebrow x-eyebrow"><svg class="x-paw"><use href="#paw" /></svg> Тот самый номер</p>
+            <h2>Номер <span class="x-hl">Майло</span></h2>
+            <p class="head__sub">Нажмите на номер, чтобы открыть QR на весь экран.</p>
+          </div>
+          <div class="x-qr" data-gallery>
+            <button class="x-plate" type="button"><img class="x-plate__img" src="milo-plate.png" width="1400" height="700" alt="Номер на коляску Майло с QR-кодом, который ведёт на эту страницу" /><span>Наведи камеру — и ты у нас в гостях</span></button>
+          </div>
+        </section>
+      </main>
+      <footer class="foot">
+        <p>MMN Pets · Майло и Мия · с любовью от Олеси</p>
+        <nav aria-label="Назад к разделам" data-auto></nav>
+        <a class="badge" href="https://hark.com/" target="_blank" rel="noopener"><span class="hark-mark"></span><span>built by hark</span></a>
+      </footer>
+    </div>
+
+    <dialog class="x-lightbox" id="lightbox" aria-label="Фото крупно">
+      <button type="button" class="x-lightbox__close" data-close aria-label="Закрыть">×</button>
+      <figure><div data-slot></div><figcaption></figcaption></figure>
+      <div class="x-lightbox__bar">
+        <button type="button" data-prev aria-label="Предыдущее фото">←</button>
+        <button type="button" data-close>Закрыть</button>
+        <button type="button" data-next aria-label="Следующее фото">→</button>
+      </div>
+      <div hidden><img class="x-plate__tall" src="milo-plate-vertical.png" alt="Номер Майло: имя МАЙЛО сверху, крупный QR-код ниже" /></div>
+    </dialog>
+
+    <script src="hark.js"></script>
+    <script>
+      (function () {
+        if (!("IntersectionObserver" in window)) return;
+        var els = document.querySelectorAll(".x-profile, .x-gallery > li, .x-social > li, .x-hello");
+        var io = new IntersectionObserver(function (entries) {
+          entries.forEach(function (e) {
+            if (e.isIntersecting) { e.target.classList.add("is-in"); io.unobserve(e.target); }
+          });
+        }, { threshold: 0.12, rootMargin: "0px 0px -40px 0px" });
+        els.forEach(function (el) {
+          var i = Array.prototype.indexOf.call(el.parentNode.children, el);
+          if (el.parentNode.matches(".x-gallery, .x-social")) el.style.setProperty("--d", (i % 3) * 0.08 + "s");
+          el.classList.add("x-reveal");
+          io.observe(el);
+        });
+      })();
+      (function () {
+        var box = document.getElementById("lightbox");
+        var slot = box.querySelector("[data-slot]");
+        var cap = box.querySelector("figcaption");
+        var tall = box.querySelector(".x-plate__tall");
+        var tiles = [], idx = 0;
+        var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+        /* zoom state: translate (tx, ty) then scale s, about the photo's center */
+        var s = 1, tx = 0, ty = 0, pts = new Map(), g = null;
+        var downX = 0, downY = 0, moved = false, dragged = false, lastTap = 0, lastX = 0, lastY = 0;
+        function pic() { return slot.firstElementChild; }
+        function apply(anim) {
+          var el = pic(); if (!el) return;
+          el.style.transition = anim && !reduce ? "transform 0.22s var(--ease-out)" : "none";
+          el.style.transform = s === 1 && tx === 0 && ty === 0 ? "" : "translate(" + tx + "px," + ty + "px) scale(" + s + ")";
+          box.classList.toggle("is-zoomed", s > 1);
+        }
+        function clamp() {
+          var el = pic(); if (!el) return;
+          var mx = (el.offsetWidth * s - el.offsetWidth) / 2, my = (el.offsetHeight * s - el.offsetHeight) / 2;
+          tx = Math.max(-mx, Math.min(mx, tx));
+          ty = Math.max(-my, Math.min(my, ty));
+        }
+        function reset() { s = 1; tx = ty = 0; pts.clear(); g = null; apply(false); }
+        /* scale to ns keeping the photo point under (ax, ay) at base state under (px, py) */
+        function zoomAt(ns, ax, ay, px, py, base) {
+          ns = Math.max(1, Math.min(5, ns));
+          var r = slot.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+          var ux = (ax - cx - base.tx) / base.s, uy = (ay - cy - base.ty) / base.s;
+          s = ns; tx = px - cx - ux * ns; ty = py - cy - uy * ns;
+          if (s <= 1.001) { s = 1; tx = ty = 0; }
+          clamp();
+        }
+        function startGesture() {
+          var p = Array.from(pts.values());
+          if (p.length >= 2) {
+            g = { pinch: true, d0: Math.hypot(p[1].x - p[0].x, p[1].y - p[0].y) || 1,
+                  mx: (p[0].x + p[1].x) / 2, my: (p[0].y + p[1].y) / 2, base: { s: s, tx: tx, ty: ty } };
+          } else if (p.length === 1) {
+            g = { pinch: false, x0: p[0].x, y0: p[0].y, tx0: tx, ty0: ty };
+          } else g = null;
+        }
+        slot.addEventListener("pointerdown", function (e) {
+          if (e.pointerType === "mouse" && e.button !== 0) return;
+          if (e.pointerType === "mouse") e.preventDefault();
+          try { slot.setPointerCapture(e.pointerId); } catch (err) {}
+          pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+          if (pts.size === 1) { downX = e.clientX; downY = e.clientY; moved = false; }
+          else moved = true;
+          startGesture();
+        });
+        slot.addEventListener("pointermove", function (e) {
+          if (!pts.has(e.pointerId) || !g) return;
+          pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+          if (Math.hypot(e.clientX - downX, e.clientY - downY) > 8) moved = true;
+          var p = Array.from(pts.values());
+          if (g.pinch && p.length >= 2) {
+            var d = Math.hypot(p[1].x - p[0].x, p[1].y - p[0].y);
+            zoomAt(g.base.s * d / g.d0, g.mx, g.my, (p[0].x + p[1].x) / 2, (p[0].y + p[1].y) / 2, g.base);
+            apply(false);
+          } else if (!g.pinch && s > 1) {
+            tx = g.tx0 + e.clientX - g.x0; ty = g.ty0 + e.clientY - g.y0;
+            clamp(); apply(false);
+          }
+        });
+        function up(e) {
+          if (!pts.has(e.pointerId)) return;
+          pts.delete(e.pointerId);
+          if (moved) { dragged = true; setTimeout(function () { dragged = false; }, 50); }
+          if (pts.size) { startGesture(); return; }
+          g = null;
+          if (s < 1.02 && s !== 1) { s = 1; tx = ty = 0; apply(true); }
+          if (e.type !== "pointerup" || moved) { lastTap = 0; return; }
+          var now = Date.now();
+          if (now - lastTap < 320 && Math.hypot(e.clientX - lastX, e.clientY - lastY) < 30) {
+            if (s > 1) { s = 1; tx = ty = 0; }
+            else zoomAt(2.5, e.clientX, e.clientY, e.clientX, e.clientY, { s: 1, tx: 0, ty: 0 });
+            apply(true);
+            lastTap = 0;
+          } else { lastTap = now; lastX = e.clientX; lastY = e.clientY; }
+        }
+        slot.addEventListener("pointerup", up);
+        slot.addEventListener("pointercancel", up);
+        slot.addEventListener("wheel", function (e) {
+          if (!pic()) return;
+          e.preventDefault();
+          var k = e.ctrlKey ? 0.01 : 0.002;
+          zoomAt(s * Math.exp(-e.deltaY * k), e.clientX, e.clientY, e.clientX, e.clientY, { s: s, tx: tx, ty: ty });
+          apply(false);
+        }, { passive: false });
+        window.addEventListener("resize", function () { clamp(); apply(false); });
+
+        function show(i) {
+          idx = (i + tiles.length) % tiles.length;
+          var t = tiles[idx];
+          var plate = t.classList.contains("x-plate");
+          var img = (plate ? tall : t.querySelector("img")).cloneNode(true);
+          img.removeAttribute("loading");
+          img.draggable = false;
+          box.classList.toggle("is-plate", plate);
+          slot.replaceChildren(img);
+          cap.textContent = plate ? "" : t.querySelector("span").textContent;
+          reset();
+        }
+        var prev = box.querySelector("[data-prev]"), next = box.querySelector("[data-next]");
+        function close() { reset(); if (box.close) box.close(); else box.removeAttribute("open"); }
+        box.addEventListener("close", reset);
+        document.querySelectorAll("[data-gallery]").forEach(function (g) {
+          var list = Array.prototype.slice.call(g.querySelectorAll(".x-tile, .x-plate"));
+          list.forEach(function (t, i) {
+            t.addEventListener("click", function () {
+              tiles = list;
+              show(i);
+              prev.hidden = next.hidden = list.length < 2;
+              if (box.showModal) box.showModal(); else box.setAttribute("open", "");
+            });
+          });
+        });
+        prev.addEventListener("click", function () { show(idx - 1); });
+        next.addEventListener("click", function () { show(idx + 1); });
+        box.querySelectorAll("[data-close]").forEach(function (b) { b.addEventListener("click", close); });
+        /* a tap anywhere but the photo and the buttons closes it */
+        box.addEventListener("click", function (e) {
+          if (dragged || s > 1) return;
+          if (e.target === box || e.target.matches("figure, [data-slot], .x-lightbox__bar")) close();
+        });
+        document.addEventListener("keydown", function (e) {
+          if (!box.hasAttribute("open")) return;
+          if (e.key === "Escape") close();
+          if (e.key === "ArrowLeft" && tiles.length > 1) show(idx - 1);
+          if (e.key === "ArrowRight" && tiles.length > 1) show(idx + 1);
+        });
+        /* swipe sideways for the next photo, down to close; off while zoomed or after a pinch */
+        var sx = null, sy = null, multi = false;
+        box.addEventListener("touchstart", function (e) {
+          if (e.touches.length === 1) { multi = s > 1; sx = e.touches[0].clientX; sy = e.touches[0].clientY; }
+          else multi = true;
+        }, { passive: true });
+        box.addEventListener("touchend", function (e) {
+          if (e.touches.length) return;
+          if (sx === null || multi || s > 1) { sx = sy = null; return; }
+          var dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+          if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) && tiles.length > 1) show(idx + (dx < 0 ? 1 : -1));
+          else if (dy > 70 && dy > Math.abs(dx)) close();
+          sx = sy = null;
+        });
+      })();
+    </script>
+  </body>
+</html>
